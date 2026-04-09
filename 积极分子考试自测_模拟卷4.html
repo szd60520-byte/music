@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>积极分子考试自测·模拟卷四</title>
+<style>:root{--text:#f1f5f9;--muted:#94a3b8;--ok:#22c55e;--bad:#ef4444;--accent:#fb7185}*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:linear-gradient(120deg,#3f0d12,#1e293b 55%,#020617);color:var(--text)}.wrap{max-width:980px;margin:0 auto;padding:24px}.card{background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:20px;margin-bottom:18px}.q{background:#111827;padding:16px;border-radius:14px;margin:16px 0}label{display:block;background:#0b1220;padding:10px;border-radius:10px;margin:8px 0}input[type=text],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#020617;color:#fff}textarea{min-height:90px}button{border:none;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;margin-right:10px}.p{background:var(--accent);color:#111827}.s{background:#334155;color:#fff}.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted)}.item{border-top:1px solid #374151;padding:12px 0}</style>
+</head><body><div class="wrap"><div class="card"><h1>积极分子考试自测·模拟卷四</h1><p class="muted">偏综合题，适合最后冲刺。</p></div><div class="card" id="quiz"></div><div class="card"><button class="p" onclick="gradeQuiz()">提交判分</button><button class="s" onclick="resetQuiz()">清空重做</button><div id="result" style="display:none"></div></div></div>
+<script>
+const questions=[
+{id:1,type:'single',prompt:'中国共产党代表中国最广大什么的根本利益？',options:['青年群众','人民群众','劳动人民','党员干部'],answer:'人民群众',tip:'三个代表中的最后一句。'},
+{id:2,type:'text',prompt:'请写出中国共产党的初心和使命。',answer:['为中国人民谋幸福，为中华民族谋复兴','为中国人民谋幸福 为中华民族谋复兴'],tip:'整句必须会。'},
+{id:3,type:'single',prompt:'党的干部选拔强调“德才兼备”并且什么在前？',options:['以才为先','以德为先','以勤为先','以能为先'],answer:'以德为先',tip:'德才兼备，以德为先。'},
+{id:4,type:'text',prompt:'请写出共青团的团旗特点。',answer:['红色旗面，左上角缀黄色五角星，周围环绕黄色圆圈','红色旗面 左上角缀黄色五角星 周围环绕黄色圆圈'],tip:'抓图案关键词。'},
+{id:5,type:'single',prompt:'下列哪一项不属于党的六大纪律？',options:['政治纪律','保密纪律','工作纪律','生活纪律'],answer:'保密纪律',tip:'六大纪律里没有“保密纪律”这一项。'},
+{id:6,type:'text',prompt:'请写出五位一体总体布局。',answer:['经济建设、政治建设、文化建设、社会建设、生态文明建设','经济建设 政治建设 文化建设 社会建设 生态文明建设'],tip:'经政文社生。'},
+{id:7,type:'single',prompt:'共青团成立时最早的名称是？',options:['中国共产主义青年团','中国社会主义青年团','中国青年团','中国新民主主义青年团'],answer:'中国社会主义青年团',tip:'先有社会主义青年团。'},
+{id:8,type:'single',prompt:'中国新民主主义青年团成立于？',options:['1925年','1949年4月','1957年','1978年'],answer:'1949年4月',tip:'1949年4月。'},
+{id:9,type:'text',prompt:'请写出党员和团员的义务、权利数量对比。',answer:['党员8项义务8项权利，团员6项义务6项权利','党员8项义务8项权利 团员6项义务6项权利'],tip:'8和8；6和6。'},
+{id:10,type:'textarea',prompt:'简述：考试前最后一小时你应该重点复习哪些内容？',keywords:['党的性质','宗旨','初心使命','指导思想','社会主要矛盾','五位一体','四个全面','四个服从','六大纪律','共青团性质','三会两制一课'],tip:'按“党章高频+团章高频”两部分组织。'}
+];
+function renderQuiz(){document.getElementById('quiz').innerHTML='<h2>试题</h2>'+questions.map(q=>{if(q.type==='single')return `<div class="q"><h3>${q.id}. ${q.prompt}</h3>${q.options.map(o=>`<label><input type="radio" name="q${q.id}" value="${o}"> ${o}</label>`).join('')}</div>`;if(q.type==='textarea')return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><textarea id="q${q.id}"></textarea></div>`;return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><input type="text" id="q${q.id}" /></div>`;}).join('');}
+function normalize(s){return (s||'').replace(/[，,；;。.!！？?、\s]/g,'').trim();}
+function gradeQuiz(){let score=0,html='';const per=10;questions.forEach(q=>{let user='',correct=false;if(q.type==='single'){const checked=document.querySelector(`input[name="q${q.id}"]:checked`);user=checked?checked.value:'';correct=user===q.answer;}else if(q.type==='textarea'){user=document.getElementById(`q${q.id}`).value.trim();correct=q.keywords.filter(k=>user.includes(k)).length>=4;}else{user=document.getElementById(`q${q.id}`).value.trim();correct=q.answer.some(a=>normalize(user)===normalize(a)||normalize(user).includes(normalize(a))||normalize(a).includes(normalize(user)));}if(correct)score+=per;const standard=q.type==='textarea'?'建议包含：'+q.keywords.join('、'):(Array.isArray(q.answer)?q.answer[0]:q.answer);html+=`<div class="item"><div><strong>${q.id}. ${q.prompt}</strong></div><div>你的答案：<span class="${correct?'ok':'bad'}">${user||'未作答'}</span></div><div>标准答案：${standard}</div><div>结果：<span class="${correct?'ok':'bad'}">${correct?'正确':'错误'}</span></div>${correct?'':`<div><strong>怎么背：</strong>${q.tip}</div>`}</div>`;});document.getElementById('result').style.display='block';document.getElementById('result').innerHTML=`<h2>得分：${score}/100</h2>${html}`;}
+function resetQuiz(){document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);document.querySelectorAll('input[type=text],textarea').forEach(i=>i.value='');document.getElementById('result').style.display='none';document.getElementById('result').innerHTML='';}
+renderQuiz();
+</script></body></html>
