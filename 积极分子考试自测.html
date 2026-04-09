@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>积极分子考试自测</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--card:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--ok:#22c55e;--bad:#ef4444;--accent:#f59e0b}
+*{box-sizing:border-box} body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:var(--text)}
+.container{max-width:980px;margin:0 auto;padding:24px} .hero,.card{background:rgba(17,24,39,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:32px}.muted{color:var(--muted)} .q{margin:18px 0;padding:16px;background:#0b1220;border-radius:14px}.q h3{margin:0 0 12px;font-size:18px;line-height:1.6}
+label{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;background:#111827;cursor:pointer} label:hover{background:#172033}
+input[type=text], textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-top:8px} textarea{min-height:100px;resize:vertical}
+button{border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;margin-right:10px}.primary{background:var(--accent);color:#111827}.secondary{background:#334155;color:#fff}
+.result{padding:16px;border-radius:14px;background:#0b1220;margin-top:16px}.ok{color:var(--ok)}.bad{color:var(--bad)} .feedback-item{border-top:1px solid #334155;padding:12px 0}.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#1e293b;color:#cbd5e1;margin-right:8px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>积极分子考试自测</h1>
+    <p class="muted">可直接在本地填写答案，点击“提交判分”后自动显示分数、标准答案、错因分类和背诵建议。</p>
+    <div>
+      <span class="pill">党章</span><span class="pill">团章</span><span class="pill">团史</span><span class="pill">自动判分</span>
+    </div>
+  </div>
+
+  <div class="card" id="quiz"></div>
+
+  <div class="card">
+    <button class="primary" onclick="gradeQuiz()">提交判分</button>
+    <button class="secondary" onclick="resetQuiz()">清空重做</button>
+    <div id="result" class="result" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {id:1,type:'single',category:'党章概念',prompt:'中国共产党的最高理想和最终目标是？',options:['实现社会主义现代化','实现共产主义','实现共同富裕','建设法治国家'],answer:'实现共产主义',explain:'这是党章中的基础高频点。',tip:'把“最高理想和最终目标”直接绑定“共产主义”反复默写3遍。'},
+  {id:2,type:'text',category:'党章概念',prompt:'中国共产党的根本宗旨是什么？',answer:['全心全意为人民服务'],explain:'宗旨题极高频。',tip:'只背8个字：全心全意为人民服务。'},
+  {id:3,type:'text',category:'党章概念',prompt:'党的初心和使命是什么？请完整写出。',answer:['为中国人民谋幸福，为中华民族谋复兴','为中国人民谋幸福 为中华民族谋复兴'],explain:'常见填空/简答。',tip:'按“人民—幸福；民族—复兴”成对背。'},
+  {id:4,type:'single',category:'党章概念',prompt:'党章是什么？',options:['党的普通文件','党的根本大法','党内一般规定','党史材料'],answer:'党的根本大法',explain:'党章地位要记牢。',tip:'把“党章=根本大法”单独写在纸上。'},
+  {id:5,type:'text',category:'党章概念',prompt:'我国当前社会主要矛盾是什么？',answer:['人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾'],explain:'原句型高频。',tip:'抓住关键词：美好生活需要、不平衡不充分发展。'},
+  {id:6,type:'text',category:'党章对比',prompt:'请写出“五位一体”总体布局。',answer:['经济建设、政治建设、文化建设、社会建设、生态文明建设','经济建设 政治建设 文化建设 社会建设 生态文明建设'],explain:'常与四个全面混考。',tip:'记忆法：经政文社生。'},
+  {id:7,type:'text',category:'党章对比',prompt:'请写出“四个全面”战略布局。',answer:['全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党','全面建设社会主义现代化国家 全面深化改革 全面依法治国 全面从严治党'],explain:'与五位一体对比记。',tip:'记忆法：现代化、改革、法治、治党。'},
+  {id:8,type:'single',category:'数字题',prompt:'申请加入中国共产党，年龄条件是年满多少周岁？',options:['16周岁','18周岁','20周岁','22周岁'],answer:'18周岁',explain:'数字题必考。',tip:'入党18；入团14到28，放一起对比背。'},
+  {id:9,type:'single',category:'数字题',prompt:'党员必须履行几项义务、享有几项权利？',options:['6项义务6项权利','8项义务8项权利','6项义务8项权利','8项义务6项权利'],answer:'8项义务8项权利',explain:'党员与团员数量常混。',tip:'党员8和8，团员6和6。'},
+  {id:10,type:'text',category:'党章概念',prompt:'请写出民主集中制中的“四个服从”。',answer:['党员个人服从组织，少数服从多数，下级服从上级，全党服从中央','党员个人服从组织 少数服从多数 下级服从上级 全党服从中央'],explain:'选择、填空、简答都常见。',tip:'整句背，不要拆散。'},
+  {id:11,type:'text',category:'党章数字',prompt:'请写出党的六大纪律。',answer:['政治纪律、组织纪律、廉洁纪律、群众纪律、工作纪律、生活纪律','政治纪律 组织纪律 廉洁纪律 群众纪律 工作纪律 生活纪律'],explain:'纪律类题高频。',tip:'口诀：政组廉群工生。'},
+  {id:12,type:'single',category:'团章概念',prompt:'中国共产主义青年团是党的什么？',options:['分支机构','助手和后备军','行政机关','附属组织'],answer:'助手和后备军',explain:'最经典团章题。',tip:'记一句完整话：共青团是党的助手和后备军。'},
+  {id:13,type:'text',category:'团章概念',prompt:'请完整写出共青团的性质。',answer:['中国共产主义青年团是中国共产党领导的先进青年的群团组织，是广大青年在实践中学习中国特色社会主义和共产主义的学校，是党的助手和后备军'],explain:'简答题常考。',tip:'拆成3段背：群团组织、大学校、助手和后备军。'},
+  {id:14,type:'single',category:'数字题',prompt:'申请加入共青团的年龄范围是？',options:['12至25周岁','14至28周岁','16至28周岁','18至28周岁'],answer:'14至28周岁',explain:'和入党年龄形成对比。',tip:'入团14-28，入党18。'},
+  {id:15,type:'single',category:'数字题',prompt:'团员必须履行几项义务、享有几项权利？',options:['6项义务6项权利','8项义务8项权利','6项义务8项权利','8项义务6项权利'],answer:'6项义务6项权利',explain:'高频数字题。',tip:'团员6和6。'},
+  {id:16,type:'text',category:'团章概念',prompt:'“三会两制一课”分别指什么？',answer:['支部大会、支部委员会、团小组会；团员教育评议制度、团员年度团籍注册制度；团课','支部大会 支部委员会 团小组会 团员教育评议制度 团员年度团籍注册制度 团课'],explain:'团章最爱出题点之一。',tip:'先背“三会”，再背“两制”，最后“一课”。'},
+  {id:17,type:'text',category:'团史数字',prompt:'共青团成立于哪一年哪一天？地点在哪里？',answer:['1922年5月5日，广州','1922年5月5日 广州'],explain:'团史基础题。',tip:'记成一张卡片：1922.5.5 广州。'},
+  {id:18,type:'single',category:'团章数字',prompt:'团员没有正当理由，连续多久不交团费、不过组织生活、不做组织分配工作，视为自行脱团？',options:['3个月','6个月','9个月','12个月'],answer:'6个月',explain:'数字题。',tip:'把“自行脱团=连续6个月”单独记。'},
+  {id:19,type:'single',category:'团章常识',prompt:'中国共产主义青年团团歌是？',options:['《义勇军进行曲》','《中国青年进行曲》','《光荣啊，中国共青团》','《没有共产党就没有新中国》'],answer:'《光荣啊，中国共青团》',explain:'常识型高频。',tip:'团歌和团史一起记。'},
+  {id:20,type:'textarea',category:'主观题',prompt:'简述：作为积极分子，如何以实际行动向党组织靠拢？（可写要点）',keywords:['加强理论学习','坚定理想信念','端正入党动机','为人民服务','发挥先锋模范作用','严格要求自己','接受监督','志愿服务'],explain:'主观题重在结构和关键词。',tip:'按“学习理论—端正动机—行动表现—接受监督—参加实践”5步背。'}
+];
+
+function renderQuiz(){
+  const quiz=document.getElementById('quiz');
+  quiz.innerHTML='<h2>模拟试卷</h2>' + questions.map(q=>{
+    if(q.type==='single'){
+      return `<div class="q"><h3>${q.id}. ${q.prompt}</h3>${q.options.map(o=>`<label><input type="radio" name="q${q.id}" value="${o}"> ${o}</label>`).join('')}</div>`;
+    }
+    if(q.type==='textarea'){
+      return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><textarea id="q${q.id}"></textarea></div>`;
+    }
+    return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><input type="text" id="q${q.id}" /></div>`;
+  }).join('');
+}
+
+function normalize(s){return (s||'').replace(/[，,；;。.!！？?、\s]/g,'').trim();}
+
+function gradeQuiz(){
+  let score=0; let html='';
+  questions.forEach(q=>{
+    let user=''; let correct=false;
+    if(q.type==='single'){
+      const checked=document.querySelector(`input[name="q${q.id}"]:checked`); user=checked?checked.value:''; correct=user===q.answer;
+    }else if(q.type==='textarea'){
+      user=document.getElementById(`q${q.id}`).value.trim();
+      const hits=q.keywords.filter(k=>user.includes(k)).length;
+      correct=hits>=4;
+    }else{
+      user=document.getElementById(`q${q.id}`).value.trim();
+      correct=q.answer.some(a=>normalize(user)===normalize(a) || normalize(user).includes(normalize(a)) || normalize(a).includes(normalize(user)));
+    }
+    if(correct) score+=5;
+    const standard = q.type==='textarea' ? '建议包含：' + q.keywords.join('、') : (Array.isArray(q.answer)?q.answer[0]:q.answer);
+    html += `<div class="feedback-item"><div><strong>${q.id}. ${q.prompt}</strong></div><div>你的答案：<span class="${correct?'ok':'bad'}">${user||'未作答'}</span></div><div>判定：<span class="${correct?'ok':'bad'}">${correct?'正确':'错误'}</span></div><div>标准答案：${standard}</div><div>错题类别：${q.category}</div><div>为什么：${q.explain}</div>${correct?'':`<div><strong>怎么背：</strong>${q.tip}</div>`}</div>`;
+  });
+  const level = score>=90?'掌握很好，可以去考试':score>=75?'基础较稳，再过一遍主观题':score>=60?'基础有了，但易错点要回背':score>=40?'还需要重点强化高频考点':'建议先背终极背诵版再重做';
+  const result=document.getElementById('result');
+  result.style.display='block';
+  result.innerHTML=`<h2>得分：${score}/100</h2><p><strong>评价：</strong>${level}</p>${html}`;
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+function resetQuiz(){
+  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+  document.querySelectorAll('input[type=text], textarea').forEach(i=>i.value='');
+  const result=document.getElementById('result'); result.style.display='none'; result.innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
