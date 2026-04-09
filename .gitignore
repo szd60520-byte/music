@@ -1,0 +1,13 @@
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Cursor / VS Code
+.vscode/
+.cursor/
+
+# Logs
+*.log
