@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>积极分子考试自测·模拟卷二</title>
+<style>:root{--bg:#111827;--card:#0f172a;--text:#e5e7eb;--muted:#94a3b8;--ok:#22c55e;--bad:#ef4444;--accent:#38bdf8}*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:radial-gradient(circle at top,#1e293b,#020617);color:var(--text)}.wrap{max-width:980px;margin:0 auto;padding:24px}.box{background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;margin-bottom:18px}.q{background:#111827;border-radius:14px;padding:16px;margin:16px 0}label{display:block;margin:8px 0;padding:10px;background:#0b1220;border-radius:10px}input[type=text],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff}textarea{min-height:90px}button{border:none;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;margin-right:10px}.p{background:var(--accent)}.s{background:#334155;color:#fff}.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted)}.item{border-top:1px solid #334155;padding:12px 0}</style>
+</head>
+<body><div class="wrap"><div class="box"><h1>积极分子考试自测·模拟卷二</h1><p class="muted">提高卷，偏易混题和数字题。</p></div><div class="box" id="quiz"></div><div class="box"><button class="p" onclick="gradeQuiz()">提交判分</button><button class="s" onclick="resetQuiz()">清空重做</button><div id="result" style="display:none"></div></div></div>
+<script>
+const questions=[
+{id:1,type:'single',category:'对比',prompt:'下列哪一项属于“五位一体”总体布局？',options:['全面从严治党','全面依法治国','生态文明建设','全面深化改革'],answer:'生态文明建设',tip:'五位一体是五个建设。'},
+{id:2,type:'single',category:'对比',prompt:'下列哪一项属于“四个全面”战略布局？',options:['文化建设','社会建设','全面依法治国','生态文明建设'],answer:'全面依法治国',tip:'四个全面是四大战略布局。'},
+{id:3,type:'text',category:'数字题',prompt:'入党和入团的年龄条件分别是什么？',answer:['入党年满18周岁，入团14周岁以上28周岁以下','入党18周岁，入团14-28周岁'],tip:'对比背：入党18，入团14-28。'},
+{id:4,type:'single',category:'数字题',prompt:'团员没有正当理由连续多久不过组织生活，视为自行脱团？',options:['3个月','6个月','1年','2年'],answer:'6个月',tip:'自行脱团=连续6个月。'},
+{id:5,type:'single',category:'团章',prompt:'团的根本组织原则是？',options:['集体领导','民主集中制','少数服从多数','组织监督'],answer:'民主集中制',tip:'党和团都是民主集中制。'},
+{id:6,type:'text',category:'团章',prompt:'请写出新时代共青团的根本任务、政治责任、工作主线。',answer:['培养社会主义建设者和接班人；巩固和扩大党执政的青年群众基础；围绕中心、服务大局','培养社会主义建设者和接班人 巩固和扩大党执政的青年群众基础 围绕中心 服务大局'],tip:'三句话必须背熟。'},
+{id:7,type:'single',category:'党章',prompt:'党的干部选拔原则是？',options:['德才兼备、以德为先','任人唯亲','以才为先','论资排辈'],answer:'德才兼备、以德为先',tip:'原句背。'},
+{id:8,type:'text',category:'党章',prompt:'请写出五种党纪处分。',answer:['警告、严重警告、撤销党内职务、留党察看、开除党籍','警告 严重警告 撤销党内职务 留党察看 开除党籍'],tip:'口诀：警、重警、撤、留、开。'},
+{id:9,type:'single',category:'团史',prompt:'中国社会主义青年团正式更名为中国共产主义青年团是在？',options:['1922年','1925年','1949年','1957年'],answer:'1925年',tip:'1925正式更名。'},
+{id:10,type:'text',category:'团史',prompt:'1957年共青团发生了什么名称变化？',answer:['中国新民主主义青年团改名为中国共产主义青年团','改名为中国共产主义青年团'],tip:'1957再改名。'},
+{id:11,type:'single',category:'数字题',prompt:'团的基层组织成立条件是？',options:['团员2人以上','团员3人以上','党员3人以上','团员5人以上'],answer:'团员3人以上',tip:'团员3人以上。'},
+{id:12,type:'textarea',category:'主观题',prompt:'简述：为什么要学习党章？',keywords:['党章是党的根本大法','根本行为规范','党的性质','宗旨','奋斗目标','行动指南','端正入党动机','向党组织靠拢'],tip:'按“意义+内容+表态”结构写。'}
+];
+function renderQuiz(){document.getElementById('quiz').innerHTML='<h2>试题</h2>'+questions.map(q=>{if(q.type==='single')return `<div class="q"><h3>${q.id}. ${q.prompt}</h3>${q.options.map(o=>`<label><input type="radio" name="q${q.id}" value="${o}"> ${o}</label>`).join('')}</div>`;if(q.type==='textarea')return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><textarea id="q${q.id}"></textarea></div>`;return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><input type="text" id="q${q.id}" /></div>`;}).join('');}
+function normalize(s){return (s||'').replace(/[，,；;。.!！？?、\s]/g,'').trim();}
+function gradeQuiz(){let score=0,html='';const per=Math.round(100/questions.length);questions.forEach(q=>{let user='',correct=false;if(q.type==='single'){const checked=document.querySelector(`input[name="q${q.id}"]:checked`);user=checked?checked.value:'';correct=user===q.answer;}else if(q.type==='textarea'){user=document.getElementById(`q${q.id}`).value.trim();correct=q.keywords.filter(k=>user.includes(k)).length>=3;}else{user=document.getElementById(`q${q.id}`).value.trim();correct=q.answer.some(a=>normalize(user)===normalize(a)||normalize(user).includes(normalize(a))||normalize(a).includes(normalize(user)));}if(correct)score+=per;const standard=q.type==='textarea'?'建议包含：'+q.keywords.join('、'):(Array.isArray(q.answer)?q.answer[0]:q.answer);html+=`<div class="item"><div><strong>${q.id}. ${q.prompt}</strong></div><div>你的答案：<span class="${correct?'ok':'bad'}">${user||'未作答'}</span></div><div>标准答案：${standard}</div><div>结果：<span class="${correct?'ok':'bad'}">${correct?'正确':'错误'}</span></div>${correct?'':`<div><strong>怎么背：</strong>${q.tip}</div>`}</div>`;});if(score>100)score=100;document.getElementById('result').style.display='block';document.getElementById('result').innerHTML=`<h2>得分：${score}/100</h2>${html}`;}
+function resetQuiz(){document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);document.querySelectorAll('input[type=text],textarea').forEach(i=>i.value='');document.getElementById('result').style.display='none';document.getElementById('result').innerHTML='';}
+renderQuiz();
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>积极分子考试自测·模拟卷一</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--card:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--ok:#22c55e;--bad:#ef4444;--accent:#f59e0b}*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:var(--text)}.container{max-width:980px;margin:0 auto;padding:24px}.hero,.card{background:rgba(17,24,39,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:18px}.hero h1{margin:0 0 8px;font-size:30px}.muted{color:var(--muted)}.q{margin:18px 0;padding:16px;background:#0b1220;border-radius:14px}.q h3{margin:0 0 12px;font-size:18px;line-height:1.6}label{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;background:#111827;cursor:pointer}label:hover{background:#172033}input[type=text],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-top:8px}textarea{min-height:100px;resize:vertical}button{border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;margin-right:10px}.primary{background:var(--accent);color:#111827}.secondary{background:#334155;color:#fff}.result{padding:16px;border-radius:14px;background:#0b1220;margin-top:16px}.ok{color:var(--ok)}.bad{color:var(--bad)}.feedback-item{border-top:1px solid #334155;padding:12px 0}.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#1e293b;color:#cbd5e1;margin-right:8px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="hero"><h1>积极分子考试自测·模拟卷一</h1><p class="muted">本地填写、自动判分、错题即时反馈。</p><div><span class="pill">基础卷</span><span class="pill">党章+团章+团史</span></div></div>
+<div class="card" id="quiz"></div>
+<div class="card"><button class="primary" onclick="gradeQuiz()">提交判分</button><button class="secondary" onclick="resetQuiz()">清空重做</button><div id="result" class="result" style="display:none"></div></div>
+</div>
+<script>
+const questions=[
+{id:1,type:'single',category:'党章',prompt:'中国共产党的根本宗旨是？',options:['实事求是','全心全意为人民服务','实现现代化','从严治党'],answer:'全心全意为人民服务',explain:'宗旨题高频。',tip:'只背8个字。'},
+{id:2,type:'text',category:'党章',prompt:'党的初心和使命是什么？',answer:['为中国人民谋幸福，为中华民族谋复兴','为中国人民谋幸福 为中华民族谋复兴'],explain:'必背原句。',tip:'人民—幸福，民族—复兴。'},
+{id:3,type:'single',category:'党章',prompt:'中国共产党的最高理想和最终目标是？',options:['实现共同富裕','实现共产主义','民族复兴','依法治国'],answer:'实现共产主义',explain:'基础题。',tip:'最高理想=共产主义。'},
+{id:4,type:'text',category:'党章',prompt:'请写出党的指导思想。',answer:['马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想'],explain:'常见填空简答。',tip:'口诀：马列毛，邓三科，习新思。'},
+{id:5,type:'single',category:'数字题',prompt:'党员必须履行几项义务？',options:['6项','8项','10项','12项'],answer:'8项',explain:'党员和团员易混。',tip:'党员8，团员6。'},
+{id:6,type:'text',category:'党章',prompt:'请写出民主集中制中的“四个服从”。',answer:['党员个人服从组织，少数服从多数，下级服从上级，全党服从中央','党员个人服从组织 少数服从多数 下级服从上级 全党服从中央'],explain:'高频必背。',tip:'整句背。'},
+{id:7,type:'single',category:'党章',prompt:'党的基层组织成立条件是？',options:['正式党员2人以上','正式党员3人以上','团员3人以上','党员5人以上'],answer:'正式党员3人以上',explain:'易混党团组织条件。',tip:'党：正式党员3人以上。'},
+{id:8,type:'text',category:'党章',prompt:'请写出党的六大纪律。',answer:['政治纪律、组织纪律、廉洁纪律、群众纪律、工作纪律、生活纪律','政治纪律 组织纪律 廉洁纪律 群众纪律 工作纪律 生活纪律'],explain:'纪律题常考。',tip:'口诀：政组廉群工生。'},
+{id:9,type:'single',category:'团章',prompt:'共青团是党的什么？',options:['执行机关','助手和后备军','附属机构','监督机构'],answer:'助手和后备军',explain:'团章经典题。',tip:'完整记忆：助手和后备军。'},
+{id:10,type:'single',category:'数字题',prompt:'申请加入共青团的年龄范围是？',options:['14-28周岁','16-28周岁','18-28周岁','14-30周岁'],answer:'14-28周岁',explain:'数字题。',tip:'入团14-28。'},
+{id:11,type:'text',category:'团章',prompt:'请写出“三会两制一课”。',answer:['支部大会、支部委员会、团小组会；团员教育评议制度、团员年度团籍注册制度；团课','支部大会 支部委员会 团小组会 团员教育评议制度 团员年度团籍注册制度 团课'],explain:'团章高频题。',tip:'三会、两制、一课分层背。'},
+{id:12,type:'single',category:'团史',prompt:'中国共产主义青年团团歌是？',options:['《中国青年》','《光荣啊，中国共青团》','《歌唱祖国》','《义勇军进行曲》'],answer:'《光荣啊，中国共青团》',explain:'常识题。',tip:'团歌和团史一起记。'},
+{id:13,type:'text',category:'团史',prompt:'共青团成立于哪一年哪一天？地点在哪里？',answer:['1922年5月5日，广州','1922年5月5日 广州'],explain:'团史起点。',tip:'卡片记忆：1922.5.5 广州。'},
+{id:14,type:'textarea',category:'主观题',prompt:'简述：为什么说共青团是党的助手和后备军？',keywords:['中国共产党领导','先进青年','群团组织','学习中国特色社会主义和共产主义的学校','助手和后备军','培养输送青年','桥梁纽带'],explain:'抓关键词即可。',tip:'按“性质+作用+意义”三步作答。'}
+];
+function renderQuiz(){const quiz=document.getElementById('quiz');quiz.innerHTML='<h2>试题</h2>'+questions.map(q=>{if(q.type==='single'){return `<div class="q"><h3>${q.id}. ${q.prompt}</h3>${q.options.map(o=>`<label><input type="radio" name="q${q.id}" value="${o}"> ${o}</label>`).join('')}</div>`;}if(q.type==='textarea'){return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><textarea id="q${q.id}"></textarea></div>`;}return `<div class="q"><h3>${q.id}. ${q.prompt}</h3><input type="text" id="q${q.id}" /></div>`;}).join('');}
+function normalize(s){return (s||'').replace(/[，,；;。.!！？?、\s]/g,'').trim();}
+function gradeQuiz(){let score=0,html='';const per=Math.round(100/questions.length);questions.forEach(q=>{let user='',correct=false;if(q.type==='single'){const checked=document.querySelector(`input[name="q${q.id}"]:checked`);user=checked?checked.value:'';correct=user===q.answer;}else if(q.type==='textarea'){user=document.getElementById(`q${q.id}`).value.trim();const hits=q.keywords.filter(k=>user.includes(k)).length;correct=hits>=3;}else{user=document.getElementById(`q${q.id}`).value.trim();correct=q.answer.some(a=>normalize(user)===normalize(a)||normalize(user).includes(normalize(a))||normalize(a).includes(normalize(user)));}if(correct)score+=per;const standard=q.type==='textarea'?('建议包含：'+q.keywords.join('、')):(Array.isArray(q.answer)?q.answer[0]:q.answer);html+=`<div class="feedback-item"><div><strong>${q.id}. ${q.prompt}</strong></div><div>你的答案：<span class="${correct?'ok':'bad'}">${user||'未作答'}</span></div><div>判定：<span class="${correct?'ok':'bad'}">${correct?'正确':'错误'}</span></div><div>标准答案：${standard}</div>${correct?'':`<div><strong>怎么背：</strong>${q.tip}</div>`}</div>`;});if(score>100)score=100;const level=score>=90?'很好':score>=75?'较稳':score>=60?'还需加强':score>=40?'需要回背高频点':'建议先背资料再做';const result=document.getElementById('result');result.style.display='block';result.innerHTML=`<h2>得分：${score}/100</h2><p>评价：${level}</p>${html}`;}
+function resetQuiz(){document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);document.querySelectorAll('input[type=text],textarea').forEach(i=>i.value='');const result=document.getElementById('result');result.style.display='none';result.innerHTML='';}
+renderQuiz();
+</script>
+</body>
+</html>
